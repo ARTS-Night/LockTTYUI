@@ -20,7 +20,8 @@ func (e *eventStream) lines(limit int)[]string{
  lines:=[]string{"\x1b[1;97m// EVENT STREAM\x1b[0m"}
  for i:=min(limit,e.count);i>0;i--{
   v:=e.items[(e.next-i+len(e.items))%len(e.items)]
-  lines=append(lines,fmt.Sprintf("\x1b[90m%s\x1b[0m [%-4s] %s",v.at.Format("15:04:05"),v.level,v.message))
+  sgr:="90";if v.level=="OK"{sgr="32"}else if v.level=="WARN"||v.level=="FAIL"{sgr="31"}
+  lines=append(lines,fmt.Sprintf("\x1b[90m%s\x1b[0m \x1b[%sm[%-4s]\x1b[0m %s",v.at.Format("15:04:05"),sgr,v.level,v.message))
  }
  return lines
 }
