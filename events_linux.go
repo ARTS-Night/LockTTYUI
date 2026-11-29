@@ -10,6 +10,7 @@ import (
 type telemetryEvent struct{at time.Time; level,message string}
 type eventStream struct{items [6]telemetryEvent; next,count int}
 func (e *eventStream) add(at time.Time,level,message string){
+ if e.count>0{last:=e.items[(e.next+len(e.items)-1)%len(e.items)];if last.level==level&&last.message==message{return}}
  e.items[e.next]=telemetryEvent{at,level,message}
  e.next=(e.next+1)%len(e.items)
  e.count=min(e.count+1,len(e.items))
@@ -19,8 +20,7 @@ func (e *eventStream) lines(limit int)[]string{
  lines:=[]string{"\x1b[1;97m// EVENT STREAM\x1b[0m"}
  for i:=min(limit,e.count);i>0;i--{
   v:=e.items[(e.next-i+len(e.items))%len(e.items)]
-  sgr:="90";if v.level=="OK"{sgr="32"}else if v.level=="WARN"||v.level=="FAIL"{sgr="31"}
-  lines=append(lines,fmt.Sprintf("\x1b[90m%s\x1b[0m \x1b[%sm[%-4s]\x1b[0m %s",v.at.Format("15:04:05"),sgr,v.level,v.message))
+  lines=append(lines,fmt.Sprintf("\x1b[90m%s\x1b[0m [%-4s] %s",v.at.Format("15:04:05"),v.level,v.message))
  }
  return lines
 }

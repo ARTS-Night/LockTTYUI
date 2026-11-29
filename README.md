@@ -19,6 +19,7 @@ normal login, PAM and security policies in place.
 - **Console-first design:** responsive monochrome layout, 60-second graphs, activity indicators and an ASCII fallback.
 - **Normal Linux login:** press Ctrl+] to open the stock login prompt; a confirmed clean logout returns to the dashboard.
 - **Lightweight by design:** one dashboard process, bounded history, cached graphs and no third-party Go dependencies. Routing helpers run only during transitions.
+- **Event stream:** up to three recent, fixed-label status changes when screen space permits. Detailed system logs remain available through normal OS tools after login.
 - **TTY1 only:** SSH, other virtual terminals and distribution authentication are left unchanged.
 - **Easy maintenance:** native RPM and DEB packages, with an SSH-friendly diagnostic report in the current release candidate.
 

@@ -112,7 +112,9 @@ func dashboard(now time.Time,width,height int,ascii,exhibit bool,period time.Dur
   fmt.Sprintf("DISK     %s  %s",hw.io.ioLabel(ioDiskRead,now,ascii,false,"READ"),hw.io.ioLabel(ioDiskWrite,now,ascii,true,"WRITE")),
   fmt.Sprintf("PAGING   %s IN  %s OUT",rateText(hw.io.rateAt(ioPageIn)),rateText(hw.io.rateAt(ioPageOut))),
  }
+ compactMode:=false
  if w<40||height<24 {
+  compactMode=true
   lines=append([]string{head,now.Format("15:04:05")},compact...)
   for _,v:=range volumes{if v.total>0{lines=append(lines,fmt.Sprintf("%s %s FREE %s",v.label,percentText(100*float64(v.used)/float64(v.total)),sizeText(v.available)));break}}
  }else{
@@ -183,10 +185,12 @@ func dashboard(now time.Time,width,height int,ascii,exhibit bool,period time.Dur
    }
   }
   if !fitted{
+   compactMode=true
    lines=append([]string{head,now.Format("15:04:05")},compact...)
    if len(volumes)>0&&volumes[0].total>0{v:=volumes[0];lines=append(lines,fmt.Sprintf("%s %s FREE %s",v.label,percentText(100*float64(v.used)/float64(v.total)),sizeText(v.available)))}
   }
  }
+ if compactMode{lines=append(lines,hw.events.lines(min(3,max(0,height-len(lines)-2)))...)}
  if len(lines)>=height{lines=lines[:max(0,height-1)]}
  for len(lines)<height-1{lines=append(lines,"")}
  lines=append(lines,footer)
